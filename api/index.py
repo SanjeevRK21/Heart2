@@ -2,7 +2,6 @@ from flask import Flask, render_template, request
 import joblib
 import pandas as pd
 import os
-from openai import OpenAI
 
 # When run via gunicorn as `api.index:app`, Flask's root path defaults to
 # the api/ directory. Explicitly point templates and static to repo root.
@@ -19,14 +18,39 @@ model_path = os.path.join(ROOT_DIR, 'ML_model', 'best_heart_disease_model.pkl')
 model = joblib.load(model_path)
 
 # Groq client — only initialised if key is set
-_grok_client = None
-def _get_grok():
-    global _grok_client
-    if _grok_client is None:
-        api_key = os.environ.get('GROQ_API_KEY')
-        if api_key:
-            _grok_client = OpenAI(api_key=api_key, base_url='https://api.groq.com/openai/v1')
-    return _grok_client
+_groq_client = None
+_groq_model  = None
+
+PREFERRED_MODELS = [
+    'llama-3.3-70b-versatile',
+    'llama-3.1-8b-instant',
+    'gemma2-9b-it',
+    'mixtral-8x7b-32768',
+]
+
+def _get_groq():
+    global _groq_client, _groq_model
+    api_key = os.environ.get('GROQ_API_KEY', '').strip()
+    if not api_key:
+        return None, None
+    if _groq_client is None:
+        from groq import Groq
+        _groq_client = Groq(api_key=api_key)
+    if _groq_model is None:
+        try:
+            available = {m.id for m in _groq_client.models.list().data}
+            for m in PREFERRED_MODELS:
+                if m in available:
+                    _groq_model = m
+                    break
+            if not _groq_model and available:
+                skip = {'whisper', 'guard', 'orpheus', 'safeguard'}
+                chat = [m for m in available if not any(s in m for s in skip)]
+                if chat:
+                    _groq_model = chat[0]
+        except Exception:
+            _groq_model = PREFERRED_MODELS[0]
+    return _groq_client, _groq_model
 
 
 # Human-readable labels for the AI prompt
@@ -59,16 +83,16 @@ def _build_input(form):
 
 
 def _get_explanation(form, prediction, prob_yes):
-    """Call Grok to generate a plain-English explanation of the result. Returns None on failure."""
-    client = _get_grok()
-    if not client:
+    """Call Groq to generate a plain-English explanation of the result. Returns None on failure."""
+    client, model = _get_groq()
+    if not client or not model:
         return None
     try:
         prompt = f"""A patient's heart disease risk assessment:
 
 • Sex: {"Male" if form['Sex'] == 'M' else "Female"}
 • Chest Pain Type: {_CHEST_PAIN.get(form['ChestPainType'], form['ChestPainType'])}
-• Resting Blood Pressure: {form['RestingBP']} mmHg  (normal: 90–120)
+• Resting Blood Pressure: {form['RestingBP']} mmHg  (normal: 90-120)
 • Cholesterol: {form['Cholesterol']} mg/dL  (normal: <200)
 • Fasting Blood Sugar >120 mg/dL: {"Yes" if form['FastingBS'] == '1' else "No"}
 • Maximum Heart Rate: {form['MaxHR']} bpm
@@ -79,10 +103,10 @@ def _get_explanation(form, prediction, prob_yes):
 Predicted heart disease probability: {prob_yes * 100:.1f}%
 Result: {"HIGH RISK" if prediction else "LOW RISK"}
 
-In 2–3 clear sentences, explain which specific values from this profile are most responsible for this result and why. Use plain English a non-medical person can understand. Be specific about which numbers are notable. Do not give medical advice or recommend treatments."""
+In 2-3 clear sentences, explain which specific values from this profile are most responsible for this result and why. Use plain English a non-medical person can understand. Be specific about which numbers are notable. Do not give medical advice or recommend treatments."""
 
         response = client.chat.completions.create(
-            model='llama-3.3-70b-versatile',
+            model=model,
             messages=[{'role': 'user', 'content': prompt}],
             max_tokens=200,
             temperature=0.4,
