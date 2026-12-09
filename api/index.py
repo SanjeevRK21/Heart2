@@ -18,14 +18,14 @@ app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-secret-key')
 model_path = os.path.join(ROOT_DIR, 'ML_model', 'best_heart_disease_model.pkl')
 model = joblib.load(model_path)
 
-# Grok client — only initialised if key is set
+# Groq client — only initialised if key is set
 _grok_client = None
 def _get_grok():
     global _grok_client
     if _grok_client is None:
-        api_key = os.environ.get('XAI_API_KEY')
+        api_key = os.environ.get('GROQ_API_KEY')
         if api_key:
-            _grok_client = OpenAI(api_key=api_key, base_url='https://api.x.ai/v1')
+            _grok_client = OpenAI(api_key=api_key, base_url='https://api.groq.com/openai/v1')
     return _grok_client
 
 
@@ -82,7 +82,7 @@ Result: {"HIGH RISK" if prediction else "LOW RISK"}
 In 2–3 clear sentences, explain which specific values from this profile are most responsible for this result and why. Use plain English a non-medical person can understand. Be specific about which numbers are notable. Do not give medical advice or recommend treatments."""
 
         response = client.chat.completions.create(
-            model='grok-3-latest',
+            model='llama-3.3-70b-versatile',
             messages=[{'role': 'user', 'content': prompt}],
             max_tokens=200,
             temperature=0.4,
