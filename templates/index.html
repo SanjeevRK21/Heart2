@@ -38,23 +38,29 @@
         <div class="container mx-auto flex justify-between items-center px-6 py-4">
             <h1 class="text-2xl font-extrabold tracking-wide relative text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-blue-600 neon-glow">
                 <span class="absolute -inset-1 bg-blue-500/30 blur-2xl opacity-50 rounded-xl"></span>
-                ⚡ Cardio-Kawaii 
+                ⚡ Cardio-Kawaii
             </h1>
+            <nav class="hidden md:flex items-center space-x-6 text-sm font-semibold">
+                <a href="/" class="text-gray-700 hover:text-blue-600 transition">Home</a>
+                <a href="/diseases" class="text-gray-700 hover:text-blue-600 transition">Heart Diseases</a>
+                <a href="/model_info" class="text-gray-700 hover:text-blue-600 transition">Model Info</a>
+                <a href="/predict" class="bg-blue-500 text-white px-4 py-2 rounded-full hover:bg-blue-600 transition">Predict</a>
+            </nav>
         </div>
     </header>
     
     <style>
         /* Neon Glow Effect */
         .neon-glow {
-            text-shadow: 0 0 5pxrgb(0, 81, 255), 0 0 10px #ff0066, 0 0 20px #ff0033;
+            text-shadow: 0 0 5px rgb(0, 81, 255), 0 0 10px #ff0066, 0 0 20px #ff0033;
             animation: electricFlicker 1.5s infinite alternate;
         }
-    
+
         /* Electric Flicker Animation */
         @keyframes electricFlicker {
-            0% { text-shadow: 0 0 3pxrgb(0, 47, 255), 0 0 7px #ff0033, 0 0 15px #ff0033; }
-            50% { text-shadow: 0 0 8pxrgb(0, 81, 255), 0 0 16px #ff0033, 0 0 30px #ff0033; }
-            100% { text-shadow: 0 0 4pxrgb(17, 0, 255), 0 0 9px #ff0033, 0 0 18px #ff0033; }
+            0% { text-shadow: 0 0 3px rgb(0, 47, 255), 0 0 7px #ff0033, 0 0 15px #ff0033; }
+            50% { text-shadow: 0 0 8px rgb(0, 81, 255), 0 0 16px #ff0033, 0 0 30px #ff0033; }
+            100% { text-shadow: 0 0 4px rgb(17, 0, 255), 0 0 9px #ff0033, 0 0 18px #ff0033; }
         }
     
         /* Hover Effect: Electric Vibration */
@@ -345,11 +351,6 @@
     </footer>
     
     <script>
-        // ScrollReveal animations
-        document.addEventListener("DOMContentLoaded", function() {
-            ScrollReveal().reveal('.fade-in', { distance: '50px', duration: 1000, easing: 'ease-out', origin: 'bottom', interval: 200 });
-        });
-
         // Reveal sections on scroll
         function reveal() {
             const elements = document.querySelectorAll('.fade-in');

@@ -27,6 +27,12 @@
             <h1 class="text-2xl font-extrabold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-blue-600">
                 ⚡ Cardio-Kawaii
             </h1>
+            <nav class="hidden md:flex items-center space-x-6 text-sm font-semibold">
+                <a href="/" class="text-gray-700 hover:text-blue-600 transition">Home</a>
+                <a href="/diseases" class="text-gray-700 hover:text-blue-600 transition">Heart Diseases</a>
+                <a href="/model_info" class="text-gray-700 hover:text-blue-600 transition">Model Info</a>
+                <a href="/predict" class="bg-blue-500 text-white px-4 py-2 rounded-full hover:bg-blue-600 transition">Predict</a>
+            </nav>
         </div>
     </header>
 
@@ -107,21 +113,20 @@
         <div class="mt-10 grid md:grid-cols-2 lg:grid-cols-2 gap-8">
             <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in">
                 <h3 class="text-2xl font-semibold text-pink-500">🔍 Data Processing</h3>
-                <p class="text-gray-700 mt-2">We clean and normalize health records to improve accuracy.</p>
+                <p class="text-gray-700 mt-2">Categorical fields (chest pain type, ECG, ST slope, etc.) are one-hot encoded so the model treats them as distinct categories — not false numeric rankings.</p>
             </div>
             <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in">
-                <h3 class="text-2xl font-semibold text-pink-500">🧠 Machine Learning</h3>
-                <p class="text-gray-700 mt-2">Our Random Forest model learns from past cases to make predictions.</p>
+                <h3 class="text-2xl font-semibold text-pink-500">🧠 Gradient Boosting</h3>
+                <p class="text-gray-700 mt-2">Our Gradient Boosting model builds an ensemble of decision trees sequentially — each tree corrects the errors of the previous one, resulting in a highly accurate predictor.</p>
             </div>
             <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in">
                 <h3 class="text-2xl font-semibold text-pink-500">📊 Feature Selection</h3>
-                <p class="text-gray-700 mt-2">We use key health parameters like cholesterol, blood pressure, and ECG data.</p>
+                <p class="text-gray-700 mt-2">11 clinically validated parameters are used: age, sex, chest pain type, blood pressure, cholesterol, fasting blood sugar, ECG, max heart rate, exercise angina, ST depression, and ST slope.</p>
             </div>
-            <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in ">
-                <h3 class="text-2xl font-semibold text-pink-500">⚡Fast Response</h3>
-                <p class="text-gray-700 mt-2">We take in input values, run it our ML model in the backend and retrive the data in quick succession.</p>
+            <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in">
+                <h3 class="text-2xl font-semibold text-pink-500">🎯 Calibrated Probabilities</h3>
+                <p class="text-gray-700 mt-2">Raw model scores are calibrated using isotonic regression so the risk percentage shown to you accurately reflects true likelihood — not just a raw score.</p>
             </div>
-
         </div>
     </section>
 
@@ -133,15 +138,27 @@
         <div class="mt-10 grid md:grid-cols-3 gap-8">
             <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in">
                 <h3 class="text-2xl font-semibold text-pink-500">📌 Accuracy</h3>
-                <p class="text-gray-700 mt-2">Our model achieves an accuracy of <b>92.00%</b>.</p>
+                <p class="text-gray-700 mt-2">Test-set accuracy of <b>88.0%</b> across 184 held-out patients.</p>
+            </div>
+            <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in">
+                <h3 class="text-2xl font-semibold text-pink-500">📈 AUC-ROC</h3>
+                <p class="text-gray-700 mt-2">AUC-ROC of <b>0.9314</b> — the primary metric for medical classifiers, measuring the model's ability to rank disease cases above healthy ones.</p>
+            </div>
+            <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in">
+                <h3 class="text-2xl font-semibold text-pink-500">🎯 Recall</h3>
+                <p class="text-gray-700 mt-2">Disease recall of <b>92.2%</b> — out of every 100 patients with heart disease, the model correctly flags 92. Minimising missed cases is the highest priority.</p>
+            </div>
+            <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in">
+                <h3 class="text-2xl font-semibold text-pink-500">⚖️ F1-Score</h3>
+                <p class="text-gray-700 mt-2">F1-score of <b>0.895</b> — balances precision and recall, penalising both false positives and false negatives equally.</p>
             </div>
             <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in">
                 <h3 class="text-2xl font-semibold text-pink-500">🛠️ ML Algorithm</h3>
-                <p class="text-gray-700 mt-2">We have used Decision Tree Algorithms in our learning model.</p>
+                <p class="text-gray-700 mt-2"><b>Gradient Boosting</b> — chosen after comparing 6 algorithms (RF, XGBoost, SVM, KNN, Logistic Regression) for best recall and AUC on this dataset.</p>
             </div>
             <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in">
-                <h3 class="text-2xl font-semibold text-pink-500">📂 Dataset Size</h3>
-                <p class="text-gray-700 mt-2">Trained on <b>ClinicalHeartRecords.csv</b> with thousands of patient records.</p>
+                <h3 class="text-2xl font-semibold text-pink-500">📂 Dataset</h3>
+                <p class="text-gray-700 mt-2">Trained on <b>918 patient records</b> with an 80/20 stratified train-test split and 5-fold cross-validation to ensure reliable performance estimates.</p>
             </div>
         </div>
     </section>
@@ -154,48 +171,48 @@
         <div class="mt-10 grid md:grid-cols-3 gap-8">
             <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in">
                 <h3 class="text-2xl font-semibold text-pink-500">Confusion Matrix</h3>
-                <p class="text-gray-700 mt-2">This chart shows how well a test predicts something, like a disease, by comparing its predictions to the actual results. </p>
-                <img src="{{ url_for('static', filename='images/confusionmtrix.png') }}" alt="Confusion Matrix" class="w-full mt-4 rounded-lg">
+                <p class="text-gray-700 mt-2">Shows the breakdown of correct and incorrect predictions. TP = disease correctly caught, FN = disease missed (the most critical number to minimise), FP = false alarm, TN = correctly cleared.</p>
+                <img src="{{ url_for('static', filename='images/confusionmtrix.png') }}" alt="Confusion matrix heatmap showing true/false positives and negatives" class="w-full mt-4 rounded-lg">
             </div>
             <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in">
                 <h3 class="text-2xl font-semibold text-pink-500">Precision-Recall Curve</h3>
-                <p class="text-gray-700 mt-2">This curve showcases the model's effectiveness in identifying various cases, highlighting its ability to achieve high precision and recall.</p>
-                <img src="{{ url_for('static', filename='images/Precision_Recall_Curve.png') }}" alt="Confusion Matrix" class="w-full mt-4 rounded-lg">
+                <p class="text-gray-700 mt-2">Shows the trade-off between precision (how many flagged cases are real) and recall (how many real cases are caught). A larger area under this curve means better performance.</p>
+                <img src="{{ url_for('static', filename='images/Precision_Recall_Curve.png') }}" alt="Precision-Recall curve for the Gradient Boosting model" class="w-full mt-4 rounded-lg">
             </div>
             <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in">
                 <h3 class="text-2xl font-semibold text-pink-500">Receiver Operating Characteristic</h3>
-                <p class="text-gray-700 mt-2">ROC curve value of 0.96 means the model has a very high ability to distinguish between two classes,It indicates excellent performance.A perfect score is 1.0, while a random guess would be 0.5.</p>
-                <img src="{{ url_for('static', filename='images/ROC.png') }}" alt="Confusion Matrix" class="w-full mt-4 rounded-lg">
+                <p class="text-gray-700 mt-2">AUC-ROC of <b>0.9314</b> means the model has a 93% chance of ranking a diseased patient above a healthy one. A perfect model scores 1.0; random guessing scores 0.5.</p>
+                <img src="{{ url_for('static', filename='images/ROC.png') }}" alt="ROC curve with AUC score for Gradient Boosting" class="w-full mt-4 rounded-lg">
             </div>
             <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in">
                 <h3 class="text-2xl font-semibold text-pink-500">Accuracy vs. Decision Threshold</h3>
-                <p class="text-gray-700 mt-2">This graph shows how a model's accuracy changes as the deciding threshold increases, revealing the optimal balance for best performance.</p>
-                <img src="{{ url_for('static', filename='images/AVD.png') }}" alt="Confusion Matrix" class="w-full mt-4 rounded-lg">
+                <p class="text-gray-700 mt-2">The model outputs a probability — this graph shows how accuracy changes as you raise or lower the threshold for calling a result positive, revealing the optimal cutoff.</p>
+                <img src="{{ url_for('static', filename='images/AVD.png') }}" alt="Accuracy vs decision threshold plot" class="w-full mt-4 rounded-lg">
             </div>
             <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in">
-                <h3 class="text-2xl font-semibold text-pink-500">Precision and Recall vs Threshold</h3>
-                <p class="text-gray-700 mt-2">This graph demonstrates how a model's ability to correctly identify positive cases (precision) and find all actual positive cases (recall) changes as you adjust the criteria for making a positive classification..</p>
-                <img src="{{ url_for('static', filename='images/PRD.png') }}" alt="Confusion Matrix" class="w-full mt-4 rounded-lg">
+                <h3 class="text-2xl font-semibold text-pink-500">Precision & Recall vs Threshold</h3>
+                <p class="text-gray-700 mt-2">As the decision threshold increases, precision rises but recall falls. This chart helps choose a threshold that balances catching real cases against raising false alarms.</p>
+                <img src="{{ url_for('static', filename='images/PRD.png') }}" alt="Precision and recall plotted against decision threshold" class="w-full mt-4 rounded-lg">
             </div>
             <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in">
                 <h3 class="text-2xl font-semibold text-pink-500">Feature Importance</h3>
-                <p class="text-gray-700 mt-2">This chart highlights the most influential factors in a prediction, showcasing the relative importance of each feature in contributing to the final outcome.</p>
-                <img src="{{ url_for('static', filename='images/FI.png') }}" alt="Confusion Matrix" class="w-full mt-4 rounded-lg">
+                <p class="text-gray-700 mt-2">Measured via permutation importance — how much AUC drops when each feature is randomly shuffled. Larger drops mean the model relies on that feature more heavily.</p>
+                <img src="{{ url_for('static', filename='images/FI.png') }}" alt="Permutation feature importance bar chart" class="w-full mt-4 rounded-lg">
             </div>
             <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in">
                 <h3 class="text-2xl font-semibold text-pink-500">Feature Correlation with Heart Disease</h3>
-                <p class="text-gray-700 mt-2">This graph shows how different factors are related to heart disease, highlighting the strength and direction of each connection.</p>
-                <img src="{{ url_for('static', filename='images/FCHD.png') }}" alt="Confusion Matrix" class="w-full mt-4 rounded-lg">
+                <p class="text-gray-700 mt-2">Pearson correlation of each feature with the HeartDisease label. Red bars indicate positive correlation (higher value = more likely disease); green bars indicate negative correlation.</p>
+                <img src="{{ url_for('static', filename='images/FCHD.png') }}" alt="Bar chart of feature correlations with heart disease label" class="w-full mt-4 rounded-lg">
             </div>
             <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in">
-                <h3 class="text-2xl font-semibold text-pink-500">Cumulative Gain/Lift Chart</h3>
-                <p class="text-gray-700 mt-2">This chart illustrates how a model's predictions improve as you consider a larger portion of the population, demonstrating its ability to effectively prioritize the most promising cases.</p>
-                <img src="{{ url_for('static', filename='images/CG.png') }}" alt="Confusion Matrix" class="w-full mt-4 rounded-lg">
+                <h3 class="text-2xl font-semibold text-pink-500">Cumulative Gain Chart</h3>
+                <p class="text-gray-700 mt-2">If you rank patients by predicted risk (highest first), this chart shows how quickly the model accumulates true disease cases. A steep early rise means the model prioritises real cases effectively.</p>
+                <img src="{{ url_for('static', filename='images/CG.png') }}" alt="Cumulative gain chart comparing model to random baseline" class="w-full mt-4 rounded-lg">
             </div>
             <div class="bg-white shadow-xl p-6 rounded-lg transform transition duration-500 hover:scale-105 fade-in">
                 <h3 class="text-2xl font-semibold text-pink-500">Feature Distributions</h3>
-                <p class="text-gray-700 mt-2">This image showcases the distribution of various patient characteristics, providing a visual summary of their typical ranges and frequencies.</p>
-                <img src="{{ url_for('static', filename='images/FDA.png') }}" alt="Confusion Matrix" class="w-full mt-4 rounded-lg">
+                <p class="text-gray-700 mt-2">Distribution of each numerical feature split by class. Where the green (healthy) and red (disease) histograms diverge, the feature is more discriminative.</p>
+                <img src="{{ url_for('static', filename='images/FDA.png') }}" alt="Histogram distributions of numerical features by heart disease class" class="w-full mt-4 rounded-lg">
             </div>
         </div>
     </section>              

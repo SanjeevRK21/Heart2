@@ -1,17 +1,36 @@
 from flask import Flask, render_template, request
-import pickle
-import numpy as np
+import joblib
+import pandas as pd
 import os
 
-app = Flask(__name__)
-app.config['SECRET_KEY'] = 'your_secret_key_here'
+# When run via gunicorn as `api.index:app`, Flask's root path defaults to
+# the api/ directory. Explicitly point templates and static to repo root.
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Load the ML Model
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-model_path = os.path.join(BASE_DIR, "ML_model", "best_heart_disease_model.pkl")
+app = Flask(
+    __name__,
+    template_folder=os.path.join(ROOT_DIR, 'templates'),
+    static_folder=os.path.join(ROOT_DIR, 'static'),
+)
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-secret-key')
+model_path = os.path.join(ROOT_DIR, 'ML_model', 'best_heart_disease_model.pkl')
 
-with open(model_path, "rb") as file:
-    model = pickle.load(file)
+model = joblib.load(model_path)
+
+
+def _build_input(form):
+    """Build a one-row DataFrame from POST form data, matching the model's training columns."""
+    return pd.DataFrame([{
+        'Sex':            form['Sex'],              # 'M' or 'F'
+        'ChestPainType':  form['ChestPainType'],    # 'ATA','NAP','ASY','TA'
+        'RestingBP':      float(form['RestingBP']),
+        'Cholesterol':    float(form['Cholesterol']),
+        'FastingBS':      int(form['FastingBS']),
+        'MaxHR':          float(form['MaxHR']),
+        'ExerciseAngina': form['ExerciseAngina'],   # 'Y' or 'N'
+        'Oldpeak':        float(form['Oldpeak']),
+        'ST_Slope':       form['ST_Slope'],         # 'Up','Flat','Down'
+    }])
 
 
 @app.route("/")
@@ -33,19 +52,11 @@ def model_info():
 def predict():
     if request.method == 'POST':
         try:
-            # Get input features
-            input_features = np.array(
-                [float(request.form[key]) for key in request.form.keys()]
-            ).reshape(1, -1)
-
-            # Ensure correct number of features
-            if input_features.shape[1] != 11:
-                return f"Error: Expected 11 features but received {input_features.shape[1]}."
-
-            # Make prediction
-            prediction = int(model.predict(input_features)[0])
-            probability_no = float(model.predict_proba(input_features)[0][0])
-            probability_yes = float(model.predict_proba(input_features)[0][1])
+            input_df       = _build_input(request.form)
+            prediction     = int(model.predict(input_df)[0])
+            probs          = model.predict_proba(input_df)[0]
+            probability_no  = float(probs[0])
+            probability_yes = float(probs[1])
 
             return render_template(
                 'result.html',
@@ -53,38 +64,11 @@ def predict():
                 prob_no=probability_no,
                 prob_yes=probability_yes
             )
-
         except Exception as e:
             return f"Error: {e}"
 
     return render_template('predict.html')
 
-
-@app.route('/predict2', methods=['GET', 'POST'])
-def predict2():
-    if request.method == 'POST':
-        try:
-            # Get input features
-            input_features = np.array(
-                [float(request.form[key]) for key in request.form.keys()]
-            ).reshape(1, -1)
-
-            # Make prediction
-            prediction = int(model.predict(input_features)[0])
-            probability_no = float(model.predict_proba(input_features)[0][0])
-            probability_yes = float(model.predict_proba(input_features)[0][1])
-
-            return render_template(
-                'result2.html',
-                prediction_text=prediction,
-                prob_no=probability_no,
-                prob_yes=probability_yes
-            )
-
-        except Exception as e:
-            return f"Error: {e}"
-
-    return render_template('predict2.html')
 
 
 if __name__ == "__main__":

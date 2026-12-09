@@ -27,6 +27,12 @@
         <h1 class="text-2xl font-extrabold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-blue-600">
             ⚡ Cardio-Kawaii
         </h1>
+        <nav class="hidden md:flex items-center space-x-6 text-sm font-semibold">
+            <a href="/" class="text-gray-700 hover:text-blue-600 transition">Home</a>
+            <a href="/diseases" class="text-gray-700 hover:text-blue-600 transition">Heart Diseases</a>
+            <a href="/model_info" class="text-gray-700 hover:text-blue-600 transition">Model Info</a>
+            <a href="/predict" class="bg-blue-500 text-white px-4 py-2 rounded-full hover:bg-blue-600 transition">Predict</a>
+        </nav>
     </div>
 </header>
 
@@ -143,82 +149,249 @@
 </style>
 
 
-   <!-- Prediction Form -->
-<section id="predi" class="py-16 px-6 bg-black">
-    <h2 class="text-4xl font-bold text-blue-400 text-center">Heart Disease Prediction Form 🏥</h2>
-    <p class="text-lg text-blue-300 text-center mt-2">Fill in the details below to check your risk level.</p>
+<!-- Slider CSS -->
+<style>
+    .slider { -webkit-appearance: none; height: 6px; border-radius: 3px; background: #374151; outline: none; cursor: pointer; }
+    .slider::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #3b82f6; cursor: pointer; border: 2px solid #1d4ed8; }
+    .slider::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #3b82f6; cursor: pointer; border: 2px solid #1d4ed8; }
+</style>
 
-    <form action="/predict" method="POST" class="max-w-3xl mx-auto mt-10 bg-gray-900 shadow-xl rounded-lg p-8 fade-in">
-        <div class="grid md:grid-cols-2 gap-6">
-            <div>
-                <label class="block text-blue-300 font-semibold">Age</label>
-                <input type="number" name="age" class="w-full p-3 border rounded-lg bg-gray-800 text-blue-300 focus:ring focus:ring-blue-500 transition-transform transform hover:scale-105" required>
-            </div>
-            <div>
-                <label class="block text-blue-300 font-semibold">Sex</label>
-                <select name="sex" class="w-full p-3 border rounded-lg bg-gray-800 text-blue-300 focus:ring focus:ring-blue-500 transition-transform transform hover:scale-105" required>
-                    <option value="1">Male</option>
-                    <option value="2">Female</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-blue-300 font-semibold">Chest Pain Type</label>
-                <select name="chestpaintype" class="w-full p-3 border rounded-lg bg-gray-800 text-blue-300 focus:ring focus:ring-blue-500 transition-transform transform hover:scale-105" required>
-                    <option value="1">ATA</option>
-                    <option value="2">NAP</option>
-                    <option value="3">ASY</option>
-                    <option value="4">TA</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-blue-300 font-semibold">Resting Blood Pressure</label>
-                <input type="number" name="restingbp" class="w-full p-3 border rounded-lg bg-gray-800 text-blue-300 focus:ring focus:ring-blue-500 transition-transform transform hover:scale-105" required>
-            </div>
-            <div>
-                <label class="block text-blue-300 font-semibold">RestingECG</label>
-                <select name="restingecg" class="w-full p-3 border rounded-lg bg-gray-800 text-blue-300 focus:ring focus:ring-blue-500 transition-transform transform hover:scale-105" required>
-                    <option value="1">Normal</option>
-                    <option value="2">ST</option>
-                    <option value="3">LVH</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-blue-300 font-semibold">Cholesterol</label>
-                <input type="number" name="cholesterol" class="w-full p-3 border rounded-lg bg-gray-800 text-blue-300 focus:ring focus:ring-blue-500 transition-transform transform hover:scale-105" required>
-            </div>
-            <div>
-                <label class="block text-blue-300 font-semibold">Fasting Blood Sugar (1: Yes, 0: No)</label>
-                <select name="fastingbs" class="w-full p-3 border rounded-lg bg-gray-800 text-blue-300 focus:ring focus:ring-blue-500 transition-transform transform hover:scale-105" required>
-                    <option value="1">Yes</option>
-                    <option value="0">No</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-blue-300 font-semibold">Max Heart Rate</label>
-                <input type="number" name="maxhr" class="w-full p-3 border rounded-lg bg-gray-800 text-blue-300 focus:ring focus:ring-blue-500 transition-transform transform hover:scale-105" required>
-            </div>
-            <div>
-                <label class="block text-blue-300 font-semibold">Exercise Induced Angina</label>
-                <select name="exerciseangina" class="w-full p-3 border rounded-lg bg-gray-800 text-blue-300 focus:ring focus:ring-blue-500 transition-transform transform hover:scale-105" required>
-                    <option value="1">Yes</option>
-                    <option value="0">No</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-blue-300 font-semibold">ST Depression</label>
-                <input type="number" step="0.1" name="oldpeak" class="w-full p-3 border rounded-lg bg-gray-800 text-blue-300 focus:ring focus:ring-blue-500 transition-transform transform hover:scale-105" required>
-            </div>
-            <div>
-                <label class="block text-blue-300 font-semibold">ST Slope</label>
-                <select name="st_slope" class="w-full p-3 border rounded-lg bg-gray-800 text-blue-300 focus:ring focus:ring-blue-500 transition-transform transform hover:scale-105" required>
-                    <option value="0">Down</option>
-                    <option value="1">Flat</option>
-                    <option value="2">Up</option>
-                </select>
-            </div>
+<!-- Prediction Form -->
+<section id="predi" class="py-16 px-6 bg-black">
+    <h2 class="text-4xl font-bold text-blue-400 text-center">Heart Disease Risk Assessment</h2>
+    <p class="text-blue-300 text-center mt-2">9 questions · takes about 1 minute</p>
+
+    <!-- Progress bar -->
+    <div class="max-w-2xl mx-auto mt-8 flex items-center gap-3">
+        <div id="dot1" class="w-8 h-8 rounded-full bg-blue-500 text-white text-sm flex items-center justify-center font-bold flex-shrink-0">1</div>
+        <div class="flex-1 h-2 bg-gray-700 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-blue-500 rounded-full transition-all duration-500 w-0"></div>
         </div>
-        <button type="submit" class="w-full mt-6 bg-blue-500 text-black p-3 rounded-lg hover:bg-blue-600 transition-transform transform hover:scale-105">Get Prediction 🚀</button>
+        <div id="dot2" class="w-8 h-8 rounded-full bg-gray-700 text-gray-400 text-sm flex items-center justify-center font-bold flex-shrink-0">2</div>
+    </div>
+    <p id="step-label" class="max-w-2xl mx-auto mt-2 text-sm text-blue-400">Step 1 of 2 — Symptoms &amp; Indicators</p>
+
+    <form action="/predict" method="POST" id="predict-form" class="max-w-2xl mx-auto mt-6 bg-gray-900 shadow-xl rounded-xl p-8">
+
+        <!-- ── STEP 1: all dropdowns / radio pills ── -->
+        <div id="step1">
+            <div class="space-y-7">
+
+                <!-- Sex -->
+                <div>
+                    <label class="block text-blue-300 font-semibold mb-2">Sex</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="Sex" value="M" class="sr-only peer" required>
+                            <div class="p-3 rounded-lg bg-gray-800 border-2 border-transparent peer-checked:border-blue-500 peer-checked:bg-blue-900/40 text-center text-blue-200 hover:bg-gray-700 transition font-semibold">Male</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="Sex" value="F" class="sr-only peer">
+                            <div class="p-3 rounded-lg bg-gray-800 border-2 border-transparent peer-checked:border-pink-400 peer-checked:bg-pink-900/40 text-center text-blue-200 hover:bg-gray-700 transition font-semibold">Female</div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Exercise-Induced Angina -->
+                <div>
+                    <label class="block text-blue-300 font-semibold mb-1">Exercise-Induced Angina</label>
+                    <p class="text-gray-500 text-xs mb-2">Do you get chest pain or discomfort during physical activity?</p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="ExerciseAngina" value="Y" class="sr-only peer" required>
+                            <div class="p-3 rounded-lg bg-gray-800 border-2 border-transparent peer-checked:border-red-400 peer-checked:bg-red-900/40 text-center text-blue-200 hover:bg-gray-700 transition font-semibold">Yes</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="ExerciseAngina" value="N" class="sr-only peer">
+                            <div class="p-3 rounded-lg bg-gray-800 border-2 border-transparent peer-checked:border-green-400 peer-checked:bg-green-900/40 text-center text-blue-200 hover:bg-gray-700 transition font-semibold">No</div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Fasting Blood Sugar -->
+                <div>
+                    <label class="block text-blue-300 font-semibold mb-1">Fasting Blood Sugar &gt; 120 mg/dL?</label>
+                    <p class="text-gray-500 text-xs mb-2">Blood sugar measured after not eating for at least 8 hours</p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="FastingBS" value="1" class="sr-only peer" required>
+                            <div class="p-3 rounded-lg bg-gray-800 border-2 border-transparent peer-checked:border-red-400 peer-checked:bg-red-900/40 text-center text-blue-200 hover:bg-gray-700 transition font-semibold">Yes (&gt;120)</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="FastingBS" value="0" class="sr-only peer">
+                            <div class="p-3 rounded-lg bg-gray-800 border-2 border-transparent peer-checked:border-green-400 peer-checked:bg-green-900/40 text-center text-blue-200 hover:bg-gray-700 transition font-semibold">No (&lt;120)</div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Chest Pain Type -->
+                <div>
+                    <label class="block text-blue-300 font-semibold mb-1">Chest Discomfort Type</label>
+                    <p class="text-gray-500 text-xs mb-2">What best describes any chest discomfort you experience?</p>
+                    <div class="space-y-2">
+                        <label class="cursor-pointer block">
+                            <input type="radio" name="ChestPainType" value="ASY" class="sr-only peer" required>
+                            <div class="p-3 rounded-lg bg-gray-800 border-2 border-transparent peer-checked:border-blue-400 peer-checked:bg-blue-900/40 text-blue-200 hover:bg-gray-700 transition">
+                                <span class="font-semibold">None</span> <span class="text-gray-400 text-sm">— no chest discomfort</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer block">
+                            <input type="radio" name="ChestPainType" value="ATA" class="sr-only peer">
+                            <div class="p-3 rounded-lg bg-gray-800 border-2 border-transparent peer-checked:border-blue-400 peer-checked:bg-blue-900/40 text-blue-200 hover:bg-gray-700 transition">
+                                <span class="font-semibold">Atypical</span> <span class="text-gray-400 text-sm">— mild, not classic heart pain</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer block">
+                            <input type="radio" name="ChestPainType" value="NAP" class="sr-only peer">
+                            <div class="p-3 rounded-lg bg-gray-800 border-2 border-transparent peer-checked:border-blue-400 peer-checked:bg-blue-900/40 text-blue-200 hover:bg-gray-700 transition">
+                                <span class="font-semibold">Non-cardiac</span> <span class="text-gray-400 text-sm">— chest pain unrelated to the heart</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer block">
+                            <input type="radio" name="ChestPainType" value="TA" class="sr-only peer">
+                            <div class="p-3 rounded-lg bg-gray-800 border-2 border-transparent peer-checked:border-red-400 peer-checked:bg-red-900/40 text-blue-200 hover:bg-gray-700 transition">
+                                <span class="font-semibold">Typical Angina</span> <span class="text-gray-400 text-sm">— classic crushing/pressure chest pain</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- ST Slope -->
+                <div>
+                    <label class="block text-blue-300 font-semibold mb-1">ST Segment Slope</label>
+                    <p class="text-gray-500 text-xs mb-2">The shape of the ST segment on your ECG during peak exercise (ask your doctor if unsure)</p>
+                    <div class="grid grid-cols-3 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="ST_Slope" value="Up" class="sr-only peer" required>
+                            <div class="p-3 rounded-lg bg-gray-800 border-2 border-transparent peer-checked:border-green-400 peer-checked:bg-green-900/40 text-center hover:bg-gray-700 transition">
+                                <div class="text-green-400 font-bold text-lg">↗ Up</div>
+                                <div class="text-gray-400 text-xs">Healthy</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="ST_Slope" value="Flat" class="sr-only peer">
+                            <div class="p-3 rounded-lg bg-gray-800 border-2 border-transparent peer-checked:border-yellow-400 peer-checked:bg-yellow-900/40 text-center hover:bg-gray-700 transition">
+                                <div class="text-yellow-400 font-bold text-lg">→ Flat</div>
+                                <div class="text-gray-400 text-xs">Borderline</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="ST_Slope" value="Down" class="sr-only peer">
+                            <div class="p-3 rounded-lg bg-gray-800 border-2 border-transparent peer-checked:border-red-400 peer-checked:bg-red-900/40 text-center hover:bg-gray-700 transition">
+                                <div class="text-red-400 font-bold text-lg">↘ Down</div>
+                                <div class="text-gray-400 text-xs">Concerning</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" onclick="goStep2()" class="w-full mt-8 bg-blue-500 text-white p-3 rounded-lg hover:bg-blue-600 transition font-semibold text-lg">
+                Next: Health Measurements →
+            </button>
+        </div>
+
+        <!-- ── STEP 2: sliders ── -->
+        <div id="step2" class="hidden">
+            <div class="space-y-8">
+
+                <!-- Resting Blood Pressure -->
+                <div>
+                    <div class="flex justify-between items-baseline mb-1">
+                        <label class="text-blue-300 font-semibold">Resting Blood Pressure</label>
+                        <span class="text-2xl font-bold text-blue-400"><span id="bp-val">130</span> <span class="text-sm text-gray-400">mmHg</span></span>
+                    </div>
+                    <input type="range" name="RestingBP" min="80" max="200" value="130" step="1"
+                           oninput="document.getElementById('bp-val').textContent=this.value" class="slider w-full mt-2">
+                    <div class="flex justify-between text-xs text-gray-500 mt-1"><span>80</span><span class="text-green-500">Normal: 90–120</span><span>200</span></div>
+                </div>
+
+                <!-- Cholesterol -->
+                <div>
+                    <div class="flex justify-between items-baseline mb-1">
+                        <label class="text-blue-300 font-semibold">Cholesterol</label>
+                        <span class="text-2xl font-bold text-blue-400"><span id="chol-val">223</span> <span class="text-sm text-gray-400">mg/dL</span></span>
+                    </div>
+                    <input type="range" name="Cholesterol" min="100" max="600" value="223" step="1"
+                           oninput="document.getElementById('chol-val').textContent=this.value" class="slider w-full mt-2">
+                    <div class="flex justify-between text-xs text-gray-500 mt-1"><span>100</span><span class="text-green-500">Normal: &lt;200</span><span>600</span></div>
+                </div>
+
+                <!-- Max Heart Rate -->
+                <div>
+                    <div class="flex justify-between items-baseline mb-1">
+                        <label class="text-blue-300 font-semibold">Maximum Heart Rate Achieved</label>
+                        <span class="text-2xl font-bold text-blue-400"><span id="hr-val">138</span> <span class="text-sm text-gray-400">bpm</span></span>
+                    </div>
+                    <p class="text-gray-500 text-xs mb-2">Highest heart rate recorded during a stress or exercise test</p>
+                    <input type="range" name="MaxHR" min="60" max="202" value="138" step="1"
+                           oninput="document.getElementById('hr-val').textContent=this.value" class="slider w-full mt-1">
+                    <div class="flex justify-between text-xs text-gray-500 mt-1"><span>60</span><span class="text-green-500">Typical: 100–170</span><span>202</span></div>
+                </div>
+
+                <!-- ST Depression (Oldpeak) -->
+                <div>
+                    <div class="flex justify-between items-baseline mb-1">
+                        <label class="text-blue-300 font-semibold">ST Depression (Oldpeak)</label>
+                        <span class="text-2xl font-bold text-blue-400"><span id="op-val">0.6</span></span>
+                    </div>
+                    <p class="text-gray-500 text-xs mb-2">How much the ST segment dips on your ECG during exercise vs. rest. 0 is normal; higher values are more concerning.</p>
+                    <input type="range" name="Oldpeak" min="-3" max="7" value="0.6" step="0.1"
+                           oninput="document.getElementById('op-val').textContent=parseFloat(this.value).toFixed(1)" class="slider w-full mt-1">
+                    <div class="flex justify-between text-xs text-gray-500 mt-1"><span>-3</span><span class="text-green-500">Normal: 0</span><span>7</span></div>
+                </div>
+            </div>
+
+            <div class="flex gap-4 mt-8">
+                <button type="button" onclick="goStep1()" class="flex-1 bg-gray-700 text-white p-3 rounded-lg hover:bg-gray-600 transition font-semibold">
+                    ← Back
+                </button>
+                <button type="submit" id="submitBtn" class="flex-1 bg-blue-500 text-white p-3 rounded-lg hover:bg-blue-600 transition font-semibold text-lg">
+                    Get Prediction 🚀
+                </button>
+            </div>
+
+            <p class="text-gray-500 text-xs text-center mt-4">This AI prediction is not a medical diagnosis. Consult a doctor for medical advice.</p>
+        </div>
     </form>
+
+    <script>
+        function goStep2() {
+            const form = document.getElementById('predict-form');
+            const groups = ['Sex', 'ExerciseAngina', 'FastingBS', 'ChestPainType', 'ST_Slope'];
+            for (const name of groups) {
+                const inputs = form.querySelectorAll(`[name="${name}"]`);
+                if (![...inputs].some(i => i.checked)) {
+                    inputs[0].closest('div').parentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+            }
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+            document.getElementById('step-label').textContent = 'Step 2 of 2 — Health Measurements';
+            document.getElementById('progress-bar').style.width = '100%';
+            document.getElementById('dot1').className = 'w-8 h-8 rounded-full bg-green-500 text-white text-sm flex items-center justify-center font-bold flex-shrink-0';
+            document.getElementById('dot2').className = 'w-8 h-8 rounded-full bg-blue-500 text-white text-sm flex items-center justify-center font-bold flex-shrink-0';
+            window.scrollTo({ top: document.getElementById('predi').offsetTop - 80, behavior: 'smooth' });
+        }
+
+        function goStep1() {
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step1').classList.remove('hidden');
+            document.getElementById('step-label').textContent = 'Step 1 of 2 — Symptoms & Indicators';
+            document.getElementById('progress-bar').style.width = '0%';
+            document.getElementById('dot1').className = 'w-8 h-8 rounded-full bg-blue-500 text-white text-sm flex items-center justify-center font-bold flex-shrink-0';
+            document.getElementById('dot2').className = 'w-8 h-8 rounded-full bg-gray-700 text-gray-400 text-sm flex items-center justify-center font-bold flex-shrink-0';
+            window.scrollTo({ top: document.getElementById('predi').offsetTop - 80, behavior: 'smooth' });
+        }
+
+        document.getElementById('predict-form').addEventListener('submit', function() {
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Analysing...';
+            btn.classList.add('opacity-70', 'cursor-not-allowed');
+        });
+    </script>
 </section>
 
 
