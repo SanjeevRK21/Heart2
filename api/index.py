@@ -2,6 +2,7 @@ from flask import Flask, render_template, request
 import joblib
 import pandas as pd
 import os
+from openai import OpenAI
 
 # When run via gunicorn as `api.index:app`, Flask's root path defaults to
 # the api/ directory. Explicitly point templates and static to repo root.
@@ -13,24 +14,82 @@ app = Flask(
     static_folder=os.path.join(ROOT_DIR, 'static'),
 )
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-secret-key')
-model_path = os.path.join(ROOT_DIR, 'ML_model', 'best_heart_disease_model.pkl')
 
+model_path = os.path.join(ROOT_DIR, 'ML_model', 'best_heart_disease_model.pkl')
 model = joblib.load(model_path)
+
+# Grok client — only initialised if key is set
+_grok_client = None
+def _get_grok():
+    global _grok_client
+    if _grok_client is None:
+        api_key = os.environ.get('XAI_API_KEY')
+        if api_key:
+            _grok_client = OpenAI(api_key=api_key, base_url='https://api.x.ai/v1')
+    return _grok_client
+
+
+# Human-readable labels for the AI prompt
+_CHEST_PAIN = {
+    'ASY': 'Asymptomatic — no chest pain',
+    'ATA': 'Atypical Angina — mild, non-classic chest pain',
+    'NAP': 'Non-Anginal Pain — chest pain unrelated to the heart',
+    'TA':  'Typical Angina — classic crushing chest pain',
+}
+_ST_SLOPE = {
+    'Up':   'Upsloping (generally healthy sign)',
+    'Flat': 'Flat (borderline)',
+    'Down': 'Downsloping (concerning sign)',
+}
 
 
 def _build_input(form):
     """Build a one-row DataFrame from POST form data, matching the model's training columns."""
     return pd.DataFrame([{
-        'Sex':            form['Sex'],              # 'M' or 'F'
-        'ChestPainType':  form['ChestPainType'],    # 'ATA','NAP','ASY','TA'
+        'Sex':            form['Sex'],
+        'ChestPainType':  form['ChestPainType'],
         'RestingBP':      float(form['RestingBP']),
         'Cholesterol':    float(form['Cholesterol']),
         'FastingBS':      int(form['FastingBS']),
         'MaxHR':          float(form['MaxHR']),
-        'ExerciseAngina': form['ExerciseAngina'],   # 'Y' or 'N'
+        'ExerciseAngina': form['ExerciseAngina'],
         'Oldpeak':        float(form['Oldpeak']),
-        'ST_Slope':       form['ST_Slope'],         # 'Up','Flat','Down'
+        'ST_Slope':       form['ST_Slope'],
     }])
+
+
+def _get_explanation(form, prediction, prob_yes):
+    """Call Grok to generate a plain-English explanation of the result. Returns None on failure."""
+    client = _get_grok()
+    if not client:
+        return None
+    try:
+        prompt = f"""A patient's heart disease risk assessment:
+
+• Sex: {"Male" if form['Sex'] == 'M' else "Female"}
+• Chest Pain Type: {_CHEST_PAIN.get(form['ChestPainType'], form['ChestPainType'])}
+• Resting Blood Pressure: {form['RestingBP']} mmHg  (normal: 90–120)
+• Cholesterol: {form['Cholesterol']} mg/dL  (normal: <200)
+• Fasting Blood Sugar >120 mg/dL: {"Yes" if form['FastingBS'] == '1' else "No"}
+• Maximum Heart Rate: {form['MaxHR']} bpm
+• Exercise-Induced Angina: {"Yes" if form['ExerciseAngina'] == 'Y' else "No"}
+• ST Depression (Oldpeak): {form['Oldpeak']}  (normal: 0)
+• ST Slope: {_ST_SLOPE.get(form['ST_Slope'], form['ST_Slope'])}
+
+Predicted heart disease probability: {prob_yes * 100:.1f}%
+Result: {"HIGH RISK" if prediction else "LOW RISK"}
+
+In 2–3 clear sentences, explain which specific values from this profile are most responsible for this result and why. Use plain English a non-medical person can understand. Be specific about which numbers are notable. Do not give medical advice or recommend treatments."""
+
+        response = client.chat.completions.create(
+            model='grok-3-latest',
+            messages=[{'role': 'user', 'content': prompt}],
+            max_tokens=200,
+            temperature=0.4,
+        )
+        return response.choices[0].message.content.strip()
+    except Exception:
+        return None
 
 
 @app.route("/")
@@ -52,23 +111,24 @@ def model_info():
 def predict():
     if request.method == 'POST':
         try:
-            input_df       = _build_input(request.form)
-            prediction     = int(model.predict(input_df)[0])
-            probs          = model.predict_proba(input_df)[0]
+            input_df        = _build_input(request.form)
+            prediction      = int(model.predict(input_df)[0])
+            probs           = model.predict_proba(input_df)[0]
             probability_no  = float(probs[0])
             probability_yes = float(probs[1])
+            explanation     = _get_explanation(request.form, prediction, probability_yes)
 
             return render_template(
                 'result.html',
                 prediction_text=prediction,
                 prob_no=probability_no,
-                prob_yes=probability_yes
+                prob_yes=probability_yes,
+                explanation=explanation,
             )
         except Exception as e:
             return f"Error: {e}"
 
     return render_template('predict.html')
-
 
 
 if __name__ == "__main__":
