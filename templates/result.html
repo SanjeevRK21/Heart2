@@ -117,20 +117,22 @@
         <h2 class="text-6xl font-extrabold text-white mb-6 drop-shadow-lg">Prediction Result 💡</h2>
         
         {% if prediction_text %}
-        <p class="text-xl font-semibold text-red-400">
-            ⚠️ Better to consult a doctor
-        </p>
+        <p class="text-xl font-semibold text-red-400 mb-4">⚠️ Better to consult a doctor</p>
+        <img src="https://media.giphy.com/media/YpYcPMiiRQBio/giphy.gif"
+             alt="Sad broken heart"
+             class="mx-auto w-40 h-40 object-cover rounded-full border-4 border-red-400 shadow-lg">
         {% else %}
-        <p class="text-xl font-semibold text-green-400">
-            ✅ Your heart health looks good
-        </p>
+        <p class="text-xl font-semibold text-green-400 mb-4">✅ Your heart health looks good</p>
+        <img src="{{ url_for('static', filename='images/cute-illustration-pink-happy-heart-face-lots-small-hearts-around-valentine-concept-332772202.png') }}"
+             alt="Happy heart"
+             class="mx-auto w-40 h-40 object-cover rounded-full border-4 border-green-400 shadow-lg">
         {% endif %}
 
         <div class="mt-6 p-4 bg-gray-100 rounded-lg">
-            <p class="text-gray-600 text-lg">Probability of No Heart Disease: 
+            <p class="text-gray-600 text-lg">Probability of No Heart Disease:
                 <span class="font-bold text-green-600">{{ "%.1f"|format(prob_no * 100) }}%</span>
             </p>
-            <p class="text-gray-600 text-lg">Probability of Heart Disease: 
+            <p class="text-gray-600 text-lg">Probability of Heart Disease:
                 <span class="font-bold {% if prob_yes > 0.5 %}text-red-600{% else %}text-yellow-500{% endif %}">{{ "%.1f"|format(prob_yes * 100) }}%</span>
             </p>
         </div>
